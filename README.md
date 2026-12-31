@@ -1,4 +1,4 @@
-# bvm-lspconfig
+# mmte-lsp-config
 
 Language server setups for [MMTE](https://github.com/Alexander-Brandon/bvm). It knows how to start the usual server for each language, so an installed server works without configuring it.
 
@@ -9,13 +9,13 @@ You need MMTE and the Rust toolchain it was built with.
 1. Put the plugin in MMTE’s config folder.
 
    ```sh
-   git clone https://github.com/Alexander-Brandon/bvm-lspconfig ~/.config/mmte/plugins/bvm-lspconfig
+   git clone https://github.com/Alexander-Brandon/mmte-lsp-config ~/.config/mmte/plugins/mmte-lsp-config
    ```
 
 2. Add it to `plugins` near the top of `~/.config/mmte/config.toml`.
 
    ```toml
-   plugins = ["bvm-lspconfig"]
+   plugins = ["mmte-lsp-config"]
    ```
 
 3. Build it into MMTE, then restart MMTE.
@@ -57,11 +57,11 @@ For other languages, install a server yourself. MMTE starts any server listed he
 It is optional, in `config.toml`.
 
 ```toml
-[plugin.bvm-lspconfig]
+[plugin.mmte-lsp-config]
 skip = ["markdown"]  # languages to start no server for
 ```
 
-A key can be bound to `bvm-lspconfig.install`. A server set in MMTE’s `languages.toml` always comes before the ones here.
+A key can be bound to `mmte-lsp-config.install`. A server set in MMTE’s `languages.toml` always comes before the ones here.
 
 ## Add or change a server
 

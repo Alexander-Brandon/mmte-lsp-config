@@ -11,9 +11,9 @@ use std::path::{Path, PathBuf};
 use mmte::api::{Command, Host, LanguageServer, Plugin, PluginSpec, Program, Servers, toml};
 
 pub static PLUGIN: PluginSpec = PluginSpec {
-    name: "bvm-lspconfig",
+    name: "mmte-lsp-config",
     about: "Sets up the usual language server for each language",
-    actions: &["bvm-lspconfig.install"],
+    actions: &["mmte-lsp-config.install"],
     commands: &["LspInstall"],
     new,
     servers: Some(servers),
@@ -463,7 +463,7 @@ mod tests {
     ];
 
     fn folder() -> PathBuf {
-        std::env::temp_dir().join(format!("bvm-lspconfig-test-{}", std::process::id()))
+        std::env::temp_dir().join(format!("mmte-lsp-config-test-{}", std::process::id()))
     }
 
     fn run(line: &str, h: &mut FakeHost) {

@@ -1,10 +1,10 @@
 [package]
-name = "bvm-lspconfig"
+name = "mmte-lsp-config"
 version = "0.1.0"
 edition = "2024"
 description = "The usual setup of language servers for mmte"
 license = "Apache-2.0"
-repository = "https://github.com/Alexander-Brandon/bvm-lspconfig"
+repository = "https://github.com/Alexander-Brandon/mmte-lsp-config"
 publish = false
 
 [dependencies]
