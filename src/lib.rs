@@ -1,14 +1,14 @@
 //! The usual setup of language servers, as nvim-lspconfig has it for Neovim: for each
 //! language, how its servers are started and which files mark a project ([`SERVERS`]).
-//! bvm uses the first of a language's servers that is installed, unless languages.toml
+//! mmte uses the first of a language's servers that is installed, unless languages.toml
 //! names one.
 //!
 //! `:LspInstall` runs the tool each server is published for, such as npm ([`Install`]).
-//! What npm, Go and pip install goes in a folder of bvm's own, found without being on PATH.
+//! What npm, Go and pip install goes in a folder of mmte's own, found without being on PATH.
 
 use std::path::{Path, PathBuf};
 
-use bvm_api::{Command, Host, LanguageServer, Plugin, PluginSpec, Program, Servers, toml};
+use mmte::api::{Command, Host, LanguageServer, Plugin, PluginSpec, Program, Servers, toml};
 
 pub static PLUGIN: PluginSpec = PluginSpec {
     name: "bvm-lspconfig",
@@ -40,7 +40,7 @@ enum Install {
 }
 use Install::*;
 
-/// A server and the languages it is for, by bvm's names.
+/// A server and the languages it is for, by mmte's names.
 struct Known {
     languages: &'static [&'static str],
     /// What `:LspInstall` calls it.
@@ -180,7 +180,7 @@ const EMMYLUA: Install = Brew(
 /// For css, html and json. Zed's newer copy of it fails to start for css and json.
 const VSCODE: Install = Npm(&["vscode-langservers-extracted"]);
 /// The server runs TypeScript's tsserver, which TypeScript 7 no longer has. The one in 7
-/// (`tsc --lsp`) only gives errors when asked for them, and bvm doesn't ask.
+/// (`tsc --lsp`) only gives errors when asked for them, and mmte doesn't ask.
 const TYPESCRIPT: Install = Npm(&["typescript-language-server", "typescript@6"]);
 
 const STDIO: Names = &["--stdio"];
@@ -275,7 +275,7 @@ static SERVERS: &[Known] = &[
     known(&["wgsl"], "wgsl-analyzer", ByHand, "wgsl-analyzer", &[], &[]),
 ];
 
-/// The files of languages bvm has no grammar for. Their names are the ones servers use.
+/// The files of languages mmte has no grammar for. Their names are the ones servers use.
 #[rustfmt::skip]
 static FILES: &[(&str, Names)] = &[
     ("bibtex", &["*.bib"]),
@@ -337,11 +337,13 @@ fn settings(cfg: &toml::Table) -> Result<Settings, String> {
     Ok(s)
 }
 
-/// Where npm, Go and pip put servers: `bvm/lsp` in the user's data folder.
+/// Where npm, Go and pip put servers: `mmte/lsp` in the user's data folder.
+/// Those from when mmte was called bvm stay in use where they are.
 fn our_folder() -> Option<PathBuf> {
     let var = |name: &str| std::env::var_os(name).map(PathBuf::from).filter(|p| p.is_absolute());
     let data = var("XDG_DATA_HOME").or_else(|| Some(var("HOME")?.join(".local/share")))?;
-    Some(data.join("bvm/lsp"))
+    let (new, old) = (data.join("mmte/lsp"), data.join("bvm/lsp"));
+    Some(if !new.exists() && old.is_dir() { old } else { new })
 }
 
 /// Where to look in our folder.
@@ -437,9 +439,9 @@ impl Plugin for Lspconfig {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use bvm_api::testing::FakeHost;
+    use mmte::api::testing::FakeHost;
 
-    /// Languages bvm knows itself, with their files (its runtime/grammars.toml).
+    /// Languages mmte knows itself, with their files (its runtime/grammars.toml).
     const GRAMMARS: Names = &[
         "rust",
         "lua",
@@ -497,7 +499,7 @@ mod tests {
         for s in &s {
             let known = GRAMMARS.contains(&s.language);
             assert_eq!(s.files.is_empty(), known, "files of {}", s.language);
-            // bvm passes it on as it is.
+            // mmte passes it on as it is.
             assert!(
                 s.config.is_none_or(|c| c.starts_with('{') && c.ends_with('}')),
                 "{c:?}",
@@ -527,7 +529,7 @@ mod tests {
         let prefix = p.args.iter().position(|a| a == "--prefix").unwrap();
         let prefix = Path::new(&p.args[prefix + 1]);
         assert_eq!(prefix, folder().join("npm/typescript-language-server"));
-        assert!(folders(&folder()).contains(&prefix.join("bin")), "bvm looks there");
+        assert!(folders(&folder()).contains(&prefix.join("bin")), "mmte looks there");
         assert_eq!(p.dir, folder(), "not the project");
         assert_eq!(h.ex, ["terminal"], "the pane has the keys");
         std::fs::remove_dir(folder()).ok();
@@ -544,7 +546,7 @@ mod tests {
         assert_eq!(go.env, [("GOBIN".to_string(), Some("/ours/bin".to_string()))]);
         assert!(
             folders(Path::new("/ours")).contains(&"/ours/bin".into()),
-            "bvm looks there"
+            "mmte looks there"
         );
         let rust = installer("rust-analyzer");
         assert_eq!(rust.args, ["rustup", "component", "add", "rust-analyzer"]);
@@ -561,7 +563,7 @@ mod tests {
         );
         assert!(
             folders(Path::new("/ours")).contains(&"/ours/pip/ty/bin".into()),
-            "bvm looks there"
+            "mmte looks there"
         );
     }
 

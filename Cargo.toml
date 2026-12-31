@@ -2,11 +2,11 @@
 name = "bvm-lspconfig"
 version = "0.1.0"
 edition = "2024"
-description = "The usual setup of language servers for bvm"
+description = "The usual setup of language servers for mmte"
 license = "Apache-2.0"
 repository = "https://github.com/Alexander-Brandon/bvm-lspconfig"
 publish = false
 
 [dependencies]
-# `bvm plugin sync` uses the copy that comes with your bvm instead.
-bvm-api = { git = "https://github.com/Alexander-Brandon/bvm" }
+# `mmte plugin sync` uses the copy that comes with your mmte instead.
+mmte = "0.1.0"
