@@ -9,4 +9,4 @@ publish = false
 
 [dependencies]
 # `mmte plugin sync` uses the copy that comes with your mmte instead.
-mmte = "0.1.0"
+mmte = "0.1.2"
